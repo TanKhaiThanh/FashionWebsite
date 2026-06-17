@@ -1,0 +1,159 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Promotion Service API",
+        "description": "Swagger OpenApi documentation for Promotion Service",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/promotion-service/dummy": {
+            "get": {
+                "summary": "Dummy Endpoint for promotion-service",
+                "operationId": "d6126f91f4c6fc27f086725b7a7abfc1",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/coupons": {
+            "get": {
+                "tags": [
+                    "Coupons"
+                ],
+                "summary": "Lấy danh sách mã giảm giá",
+                "operationId": "de1c8db4ca4b3c683e03dffd02a9f448",
+                "responses": {
+                    "200": {
+                        "description": "Danh sách mã giảm giá"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Coupons"
+                ],
+                "summary": "Tạo mã giảm giá mới",
+                "operationId": "f3ffee4301fb5522bc31d0dd443a07e8",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code",
+                                    "type",
+                                    "value"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "percent",
+                                            "fixed"
+                                        ]
+                                    },
+                                    "value": {
+                                        "type": "number"
+                                    },
+                                    "min_order_value": {
+                                        "type": "number"
+                                    },
+                                    "usage_limit": {
+                                        "type": "integer"
+                                    },
+                                    "starts_at": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "expires_at": {
+                                        "type": "string",
+                                        "format": "date"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Tạo mã thành công"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/coupons/validate": {
+            "post": {
+                "tags": [
+                    "Coupons"
+                ],
+                "summary": "Kiểm tra tính hợp lệ của mã giảm giá",
+                "operationId": "93d93652dcb6201932b083ac045eac68",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code",
+                                    "order_value"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string"
+                                    },
+                                    "order_value": {
+                                        "type": "number"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Mã hợp lệ"
+                    },
+                    "400": {
+                        "description": "Lỗi logic (hết hạn, ko đủ điều kiện)"
+                    },
+                    "404": {
+                        "description": "Mã không tồn tại"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Enter Token in format (Bearer <token>)",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Coupons",
+            "description": "Coupons"
+        }
+    ]
+}

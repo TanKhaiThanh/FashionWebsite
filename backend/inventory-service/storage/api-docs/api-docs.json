@@ -1,0 +1,124 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Inventory Service API",
+        "description": "Swagger OpenApi documentation for Inventory Service",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/inventory-service/dummy": {
+            "get": {
+                "summary": "Dummy Endpoint for inventory-service",
+                "operationId": "3d7f379dece13b35d93a913a4f3435a6",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/inventory/check": {
+            "get": {
+                "tags": [
+                    "Inventory"
+                ],
+                "summary": "Kiểm tra tồn kho",
+                "operationId": "74667b1036d1cb53e8166068a78d655d",
+                "parameters": [
+                    {
+                        "name": "product_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "product_variant_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trả về số lượng tồn kho khả dụng"
+                    }
+                }
+            }
+        },
+        "/api/inventory/transactions": {
+            "post": {
+                "tags": [
+                    "Inventory"
+                ],
+                "summary": "Thực hiện giao dịch kho (Nhập/Xuất)",
+                "operationId": "7276d9769f59e64efa3984f04b75e1a3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "product_id",
+                                    "type",
+                                    "quantity"
+                                ],
+                                "properties": {
+                                    "product_id": {
+                                        "type": "integer"
+                                    },
+                                    "product_variant_id": {
+                                        "type": "integer"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "in",
+                                            "out"
+                                        ]
+                                    },
+                                    "quantity": {
+                                        "type": "integer"
+                                    },
+                                    "reference_id": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Thành công"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Enter Token in format (Bearer <token>)",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Inventory",
+            "description": "Inventory"
+        }
+    ]
+}

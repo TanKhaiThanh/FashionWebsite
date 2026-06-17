@@ -1,0 +1,159 @@
+services:
+  # Infrastructure
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    networks:
+      - asmaw-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - asmaw-network
+
+  consul:
+    image: hashicorp/consul:1.15
+    ports:
+      - "8500:8500"
+    networks:
+      - asmaw-network
+
+  # API Gateway
+  api-gateway:
+    build: ./backend/api-gateway
+    ports:
+      - "8000:80"
+    depends_on:
+      - consul
+    volumes:
+      - ./backend/api-gateway:/var/www
+    networks:
+      - asmaw-network
+
+  # Auth Service
+  auth-service:
+    build: ./backend/auth-service
+    ports:
+      - "8002:80"
+    depends_on:
+      - mysql
+      - consul
+    volumes:
+      - ./backend/auth-service:/var/www
+    networks:
+      - asmaw-network
+
+  # Business Services
+  catalog-service:
+    build: ./backend/catalog-service
+    ports:
+      - "8001:80"
+    depends_on:
+      - mysql
+      - consul
+    volumes:
+      - ./backend/catalog-service:/var/www
+    networks:
+      - asmaw-network
+
+  inventory-service:
+    build: ./backend/inventory-service
+    ports:
+      - "8003:80"
+    depends_on:
+      - mysql
+      - consul
+    volumes:
+      - ./backend/inventory-service:/var/www
+    networks:
+      - asmaw-network
+
+  order-service:
+    build: ./backend/order-service
+    ports:
+      - "8004:80"
+    depends_on:
+      - mysql
+      - consul
+    volumes:
+      - ./backend/order-service:/var/www
+    networks:
+      - asmaw-network
+
+  payment-service:
+    build: ./backend/payment-service
+    ports:
+      - "8005:80"
+    depends_on:
+      - mysql
+      - consul
+    volumes:
+      - ./backend/payment-service:/var/www
+    networks:
+      - asmaw-network
+
+  cart-service:
+    build: ./backend/cart-service
+    ports:
+      - "8006:80"
+    depends_on:
+      - mysql
+      - consul
+    volumes:
+      - ./backend/cart-service:/var/www
+    networks:
+      - asmaw-network
+
+  promotion-service:
+    build: ./backend/promotion-service
+    ports:
+      - "8007:80"
+    depends_on:
+      - mysql
+      - consul
+    volumes:
+      - ./backend/promotion-service:/var/www
+    networks:
+      - asmaw-network
+
+  notification-service:
+    build: ./backend/notification-service
+    ports:
+      - "8008:80"
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ./backend/notification-service:/var/www
+    networks:
+      - asmaw-network
+
+  shipping-service:
+    build: ./backend/shipping-service
+    ports:
+      - "8009:80"
+    depends_on:
+      - mysql
+      - consul
+    volumes:
+      - ./backend/shipping-service:/var/www
+    networks:
+      - asmaw-network
+
+  media-service:
+    build: ./backend/media-service
+    ports:
+      - "8010:80"
+    volumes:
+      - ./backend/media-service:/var/www
+    networks:
+      - asmaw-network
+
+networks:
+  asmaw-network:
+    driver: bridge

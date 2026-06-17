@@ -1,0 +1,122 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Payment Service API",
+        "description": "Swagger OpenApi documentation for Payment Service",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/payment-service/dummy": {
+            "get": {
+                "summary": "Dummy Endpoint for payment-service",
+                "operationId": "e25d00a6efe8893a919516a2a7e8d8ed",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/payments/initialize": {
+            "post": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Khởi tạo giao dịch thanh toán",
+                "operationId": "5e8fd1168f0016959cd1400822146894",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "order_id",
+                                    "amount",
+                                    "payment_method"
+                                ],
+                                "properties": {
+                                    "order_id": {
+                                        "type": "integer"
+                                    },
+                                    "amount": {
+                                        "type": "number"
+                                    },
+                                    "payment_method": {
+                                        "type": "string",
+                                        "example": "vnpay"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Trả về URL thanh toán"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/payments/callback": {
+            "post": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Xử lý webhook thanh toán từ Gateway (ví dụ VNPay)",
+                "operationId": "bcb54a3228bdf6c166627f46c5ceb97b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "payment_id": {
+                                        "type": "integer"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "success",
+                                            "failed"
+                                        ]
+                                    },
+                                    "transaction_id": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Đã nhận webhook"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Enter Token in format (Bearer <token>)",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Payments",
+            "description": "Payments"
+        }
+    ]
+}

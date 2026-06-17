@@ -1,0 +1,162 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Shipping Service API",
+        "description": "Swagger OpenApi documentation for Shipping Service",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/shipping-service/dummy": {
+            "get": {
+                "summary": "Dummy Endpoint for shipping-service",
+                "operationId": "5d14dcd327595f1d818bacac270864ba",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/shipping": {
+            "post": {
+                "tags": [
+                    "Shipping"
+                ],
+                "summary": "Tạo thông tin giao hàng",
+                "operationId": "c28460fecda75777855f5a767b5742eb",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "order_id",
+                                    "recipient_name",
+                                    "address",
+                                    "phone_number"
+                                ],
+                                "properties": {
+                                    "order_id": {
+                                        "type": "integer"
+                                    },
+                                    "recipient_name": {
+                                        "type": "string"
+                                    },
+                                    "address": {
+                                        "type": "string"
+                                    },
+                                    "phone_number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Đã tạo"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/shipping/{orderId}": {
+            "get": {
+                "tags": [
+                    "Shipping"
+                ],
+                "summary": "Xem trạng thái giao hàng theo orderId",
+                "operationId": "121470f50494d09bcd89fee28e8e9b95",
+                "parameters": [
+                    {
+                        "name": "orderId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Chi tiết shipping"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/shipping/{id}/status": {
+            "patch": {
+                "tags": [
+                    "Shipping"
+                ],
+                "summary": "Cập nhật trạng thái giao hàng",
+                "operationId": "a6c16412ffa165c416113aa06e7c48f5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "status": {
+                                        "type": "string"
+                                    },
+                                    "tracking_number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Đã cập nhật"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Enter Token in format (Bearer <token>)",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Shipping",
+            "description": "Shipping"
+        }
+    ]
+}

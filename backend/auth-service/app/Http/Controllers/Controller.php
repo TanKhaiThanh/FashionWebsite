@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers;
+
+/**
+ * @OA\Info(
+ *      version="1.0.0",
+ *      title="Auth Service API",
+ *      description="Swagger OpenApi documentation for Auth Service"
+ * )
+ * @OA\SecurityScheme(
+ *      securityScheme="bearerAuth",
+ *      type="http",
+ *      scheme="bearer",
+ *      bearerFormat="JWT",
+ *      description="Enter Token in format (Bearer <token>)"
+ * )
+ */
+abstract class Controller
+{
+    //
+    /**
+     * @OA\Get(
+     *     path="/api/auth-service/dummy",
+     *     summary="Dummy Endpoint for auth-service",
+     *     @OA\Response(response=200, description="OK")
+     * )
+     */
+    public function dummy() {}
+}

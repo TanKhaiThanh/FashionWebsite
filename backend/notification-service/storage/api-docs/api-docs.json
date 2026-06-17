@@ -1,0 +1,31 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Notification Service API",
+        "description": "Swagger OpenApi documentation for Notification Service",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/notification/dummy": {
+            "get": {
+                "summary": "Dummy Endpoint",
+                "operationId": "775b7281d0d05cd6899b32435dc71760",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Enter Token in format (Bearer <token>)",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    }
+}
