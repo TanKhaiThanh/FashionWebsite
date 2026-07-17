@@ -20,9 +20,28 @@ class ProductController extends Controller
      *       )
      *     )
      */
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(Product::with(['category', 'variants'])->get());
+        $query = Product::with(['category', 'variants']);
+
+        if ($request->has('search')) {
+            $query->where('name', 'like', '%' . $request->query('search') . '%');
+        }
+        if ($request->has('status') && $request->query('status') !== 'all') {
+            $query->where('status', $request->query('status'));
+        }
+
+        $query->orderBy('id', 'desc');
+
+        // Hỗ trợ limit param (cho homepage lấy ít sản phẩm)
+        if ($request->has('limit')) {
+            $limit = min((int) $request->query('limit'), 100);
+            return response()->json($query->take($limit)->get());
+        }
+
+        // Pagination mặc định
+        $perPage = min((int) $request->query('per_page', 20), 100);
+        return response()->json($query->paginate($perPage));
     }
 
     /**
@@ -53,6 +72,7 @@ class ProductController extends Controller
             'slug' => 'required|string|unique:products',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
+            'image' => 'nullable|string|max:500',
             'status' => 'string|in:active,inactive'
         ]);
 
@@ -102,6 +122,7 @@ class ProductController extends Controller
             'slug' => 'string|unique:products,slug,' . $product->id,
             'description' => 'nullable|string',
             'price' => 'numeric|min:0',
+            'image' => 'nullable|string|max:500',
             'status' => 'string|in:active,inactive'
         ]);
 

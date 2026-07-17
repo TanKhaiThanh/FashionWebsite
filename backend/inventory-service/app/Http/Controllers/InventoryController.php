@@ -226,4 +226,104 @@ class InventoryController extends Controller
             return response()->json(['message' => 'Error restocking', 'error' => $e->getMessage()], 500);
         }
     }
+
+    public function manualTransaction(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => 'required|integer',
+            'product_variant_id' => 'nullable|integer',
+            'type' => 'required|string|in:in,out',
+            'quantity' => 'required|integer|min:1',
+            'reference_id' => 'nullable|string'
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $query = Stock::where('product_id', $validated['product_id']);
+            if (isset($validated['product_variant_id'])) {
+                $query->where('product_variant_id', $validated['product_variant_id']);
+            } else {
+                $query->whereNull('product_variant_id');
+            }
+            $stock = $query->lockForUpdate()->first();
+
+            if ($validated['type'] === 'out') {
+                if (!$stock || $stock->available_qty < $validated['quantity']) {
+                    DB::rollBack();
+                    return response()->json(['message' => 'Tồn kho không đủ để xuất/trừ đi'], 400);
+                }
+                $stock->available_qty -= $validated['quantity'];
+                $stock->save();
+            } else {
+                if ($stock) {
+                    $stock->available_qty += $validated['quantity'];
+                    $stock->save();
+                } else {
+                    $stock = Stock::create([
+                        'product_id' => $validated['product_id'],
+                        'product_variant_id' => $validated['product_variant_id'] ?? null,
+                        'available_qty' => $validated['quantity'],
+                    ]);
+                }
+            }
+
+            InventoryTransaction::create([
+                'product_id' => $validated['product_id'],
+                'product_variant_id' => $validated['product_variant_id'] ?? null,
+                'type' => $validated['type'],
+                'quantity' => $validated['quantity'],
+                'reference_id' => $validated['reference_id'] ?? 'manual_' . time()
+            ]);
+
+            DB::commit();
+            return response()->json(['message' => 'Lưu giao dịch thành công', 'stock' => $stock]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => 'Lỗi tạo giao dịch kho', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function getTransactions(Request $request)
+    {
+        $query = InventoryTransaction::query();
+        if ($request->has('product_id')) {
+            $query->where('product_id', $request->product_id);
+        }
+        $transactions = $query->orderBy('created_at', 'desc')->paginate($request->get('limit', 15));
+        return response()->json($transactions);
+    }
+
+    public function getLowStock(Request $request)
+    {
+        $threshold = $request->get('threshold', 10);
+        $stocks = Stock::where('available_qty', '<=', $threshold)->orderBy('available_qty', 'asc')->get();
+        return response()->json($stocks);
+    }
+
+    /**
+     * Batch check stock - Lấy tồn kho của nhiều sản phẩm cùng lúc (1 query thay vì N query)
+     */
+    public function checkStockBatch(Request $request)
+    {
+        $request->validate([
+            'product_ids' => 'required|array',
+            'product_ids.*' => 'integer'
+        ]);
+
+        $stocks = Stock::whereIn('product_id', $request->product_ids)->get();
+
+        // Group by product_id for easy lookup
+        $result = [];
+        foreach ($stocks as $stock) {
+            $result[] = [
+                'product_id' => $stock->product_id,
+                'product_variant_id' => $stock->product_variant_id,
+                'available_qty' => $stock->available_qty,
+                'reserved_qty' => $stock->reserved_qty,
+            ];
+        }
+
+        return response()->json($result);
+    }
 }

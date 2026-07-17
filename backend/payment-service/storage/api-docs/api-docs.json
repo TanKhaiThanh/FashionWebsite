@@ -101,6 +101,41 @@
                     }
                 }
             }
+        },
+        "/api/payments/refund": {
+            "post": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Xử lý hoàn tiền giao dịch",
+                "operationId": "6c62e84a085d2055917077e3484fe1e2",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "payment_id": {
+                                        "type": "integer"
+                                    },
+                                    "refund_amount": {
+                                        "type": "number"
+                                    },
+                                    "refund_reason": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Đã ghi nhận yêu cầu hoàn tiền"
+                    }
+                }
+            }
         }
     },
     "components": {

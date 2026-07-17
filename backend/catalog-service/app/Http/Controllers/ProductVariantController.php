@@ -19,7 +19,8 @@ class ProductVariantController extends Controller
             'color' => 'nullable|string|max:50',
             'size' => 'nullable|string|max:50',
             'price_modifier' => 'numeric',
-            'sku' => 'required|string|unique:product_variants'
+            'sku' => 'required|string|unique:product_variants',
+            'image' => 'nullable|string'
         ]);
 
         $variant = ProductVariant::create($validated);
@@ -29,6 +30,22 @@ class ProductVariantController extends Controller
     public function show($id)
     {
         return response()->json(ProductVariant::with('product')->findOrFail($id));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $variant = ProductVariant::findOrFail($id);
+
+        $validated = $request->validate([
+            'color' => 'nullable|string|max:50',
+            'size' => 'nullable|string|max:50',
+            'price_modifier' => 'numeric',
+            'sku' => 'nullable|string|unique:product_variants,sku,' . $id,
+            'image' => 'nullable|string'
+        ]);
+
+        $variant->update($validated);
+        return response()->json($variant);
     }
     
     public function destroy($id)

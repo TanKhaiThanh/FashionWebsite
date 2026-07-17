@@ -9,6 +9,8 @@ Route::get('/coupons', [CouponController::class, 'index']);
 // Protected Promotion (Admin)
 Route::middleware(['role:admin'])->group(function () {
     Route::post('/coupons', [CouponController::class, 'store']);
+    Route::put('/coupons/{id}', [CouponController::class, 'update']);
+    Route::delete('/coupons/{id}', [CouponController::class, 'destroy']);
 });
 Route::post('/coupons/validate', [CouponController::class, 'validateCoupon']);
 

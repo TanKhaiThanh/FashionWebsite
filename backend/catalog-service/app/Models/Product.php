@@ -15,6 +15,7 @@ class Product extends Model
         'slug',
         'description',
         'price',
+        'image',
         'status'
     ];
 

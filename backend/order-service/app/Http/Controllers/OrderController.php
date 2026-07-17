@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Events\OrderCreated;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -20,13 +21,25 @@ class OrderController extends Controller
      */
     public function index(Request $request)
     {
-        // For standard user: fetch their orders. Admin can fetch all.
-        $userId = $request->query('user_id');
-        $query = Order::with('items');
-        if ($userId) {
-            $query->where('user_id', $userId);
+        $role = $request->input('auth_role', 'customer');
+        $authUserId = $request->input('auth_user_id');
+
+        $query = Order::with('items')->orderBy('created_at', 'desc');
+
+        if ($role === 'customer') {
+            // Khách hàng vĩnh viễn chỉ được xem đơn của mình
+            $query->where('user_id', $authUserId);
+        } else {
+            // Admin/Staff có thể xem tất cả, hoặc filter theo user_id nếu muốn
+            $filterUserId = $request->query('user_id');
+            if ($filterUserId) {
+                $query->where('user_id', $filterUserId);
+            }
         }
-        return response()->json($query->get());
+
+        // Apply pagination
+        $perPage = $request->query('page') ? 10 : 1000;
+        return response()->json($query->paginate($perPage));
     }
 
     /**
@@ -96,6 +109,9 @@ class OrderController extends Controller
         foreach ($validated['items'] as $item) {
             OrderItem::create(array_merge($item, ['order_id' => $order->id]));
         }
+
+        // Trigger Event Pusher
+        broadcast(new OrderCreated($order));
 
         return response()->json($order->load('items'), 201);
     }

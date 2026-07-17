@@ -14,7 +14,8 @@ class ProductVariant extends Model
         'color',
         'size',
         'price_modifier',
-        'sku'
+        'sku',
+        'image'
     ];
 
     public function product()

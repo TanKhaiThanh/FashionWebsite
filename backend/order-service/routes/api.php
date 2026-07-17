@@ -13,8 +13,11 @@ Route::post('/return-requests', [ReturnRequestController::class, 'store']);
 Route::get('/return-requests/{id}', [ReturnRequestController::class, 'show']);
 
 // Protected Orders
-Route::middleware(['role:admin,staff'])->group(function () {
+Route::middleware(['role:admin,staff,customer'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
+});
+
+Route::middleware(['role:admin,staff'])->group(function () {
     Route::patch('/return-requests/{id}/status', [ReturnRequestController::class, 'updateStatus']);
 });
 

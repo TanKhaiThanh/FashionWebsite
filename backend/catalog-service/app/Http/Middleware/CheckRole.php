@@ -38,8 +38,17 @@ class CheckRole
             return response()->json(['error' => 'Unauthorized - User not found'], 401);
         }
 
-        if (!empty($roles) && !in_array($user->role, $roles)) {
-            return response()->json(['error' => 'Forbidden - Insufficient permissions'], 403);
+        $allowedRoles = [];
+        foreach ($roles as $roleArg) {
+            $allowedRoles = array_merge($allowedRoles, array_map('trim', explode(',', $roleArg)));
+        }
+
+        if (!empty($allowedRoles) && !in_array($user->role, $allowedRoles)) {
+            return response()->json([
+                'error' => 'Forbidden - Insufficient permissions', 
+                'user_role' => $user->role, 
+                'expected' => $allowedRoles
+            ], 403);
         }
 
         $request->merge([

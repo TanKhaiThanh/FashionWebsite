@@ -8,6 +8,11 @@ services:
       MYSQL_ROOT_PASSWORD: root
     networks:
       - asmaw-network
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-proot" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -16,6 +21,12 @@ services:
       - "15672:15672"
     networks:
       - asmaw-network
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
 
   consul:
     image: hashicorp/consul:1.15
@@ -23,6 +34,52 @@ services:
       - "8500:8500"
     networks:
       - asmaw-network
+    healthcheck:
+      test: [ "CMD", "consul", "info" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ELK Stack (Centralized Logging) [THESIS MODE ONLY - Requires 16GB RAM]
+  # elasticsearch:
+  #   image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+  #   environment:
+  #     - discovery.type=single-node
+  #     - xpack.security.enabled=false
+  #   ports:
+  #     - "9200:9200"
+  #   networks:
+  #     - asmaw-network
+  #   healthcheck:
+  #     test: [ "CMD-SHELL", "curl -s -f http://localhost:9200 >/dev/null || exit 1" ]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 10
+  #     start_period: 40s
+
+  # logstash:
+  #   image: docker.elastic.co/logstash/logstash:8.11.0
+  #   volumes:
+  #     - ./docker/logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+  #   ports:
+  #     - "5044:5044"
+  #   depends_on:
+  #     elasticsearch:
+  #       condition: service_healthy
+  #   networks:
+  #     - asmaw-network
+
+  # kibana:
+  #   image: docker.elastic.co/kibana/kibana:8.11.0
+  #   ports:
+  #     - "5601:5601"
+  #   environment:
+  #     - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+  #   depends_on:
+  #     elasticsearch:
+  #       condition: service_healthy
+  #   networks:
+  #     - asmaw-network
 
   # API Gateway
   api-gateway:
@@ -30,9 +87,12 @@ services:
     ports:
       - "8000:80"
     depends_on:
-      - consul
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/api-gateway:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -42,10 +102,14 @@ services:
     ports:
       - "8002:80"
     depends_on:
-      - mysql
-      - consul
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/auth-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -55,10 +119,14 @@ services:
     ports:
       - "8001:80"
     depends_on:
-      - mysql
-      - consul
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/catalog-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -67,10 +135,14 @@ services:
     ports:
       - "8003:80"
     depends_on:
-      - mysql
-      - consul
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/inventory-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -79,10 +151,14 @@ services:
     ports:
       - "8004:80"
     depends_on:
-      - mysql
-      - consul
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/order-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -91,10 +167,14 @@ services:
     ports:
       - "8005:80"
     depends_on:
-      - mysql
-      - consul
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/payment-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -103,10 +183,14 @@ services:
     ports:
       - "8006:80"
     depends_on:
-      - mysql
-      - consul
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/cart-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -115,10 +199,14 @@ services:
     ports:
       - "8007:80"
     depends_on:
-      - mysql
-      - consul
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/promotion-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -127,9 +215,14 @@ services:
     ports:
       - "8008:80"
     depends_on:
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/notification-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -138,10 +231,14 @@ services:
     ports:
       - "8009:80"
     depends_on:
-      - mysql
-      - consul
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/shipping-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 
@@ -149,8 +246,13 @@ services:
     build: ./backend/media-service
     ports:
       - "8010:80"
+    depends_on:
+      consul:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - ./backend/media-service:/var/www
+      - ./docker/start.sh:/usr/local/bin/start.sh
     networks:
       - asmaw-network
 

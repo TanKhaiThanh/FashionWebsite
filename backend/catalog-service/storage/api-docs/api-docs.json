@@ -136,6 +136,30 @@
                 ]
             }
         },
+        "/api/categories/{id}/products": {
+            "get": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Lấy tất cả sản phẩm thuộc danh mục và các danh mục con",
+                "operationId": "a51c44011e2bca749ef2eea8a6143c18",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Thành công"
+                    }
+                }
+            }
+        },
         "/api/catalog-service/dummy": {
             "get": {
                 "summary": "Dummy Endpoint for catalog-service",

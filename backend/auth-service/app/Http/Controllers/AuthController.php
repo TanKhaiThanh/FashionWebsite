@@ -78,7 +78,7 @@ class AuthController extends Controller
 
         if (!Auth::attempt($request->only('email', 'password'))) {
             return response()->json([
-                'message' => 'Invalid login details'
+                'message' => 'Thông tin đăng nhập không hợp lệ'
             ], 401);
         }
 
@@ -121,7 +121,44 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
         return response()->json([
-            'message' => 'Logged out successfully'
+            'message' => 'Đăng xuất thành công'
         ]);
+    }
+
+    public function getUsers(Request $request)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+        $users = User::orderBy('created_at', 'desc')->paginate($request->get('limit', 15));
+        return response()->json($users);
+    }
+
+    public function updateRole(Request $request, $id)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+        $request->validate(['role' => 'required|string']);
+        $user = User::findOrFail($id);
+        $user->role = $request->role;
+        $user->save();
+        return response()->json(['message' => 'Cập nhật phân quyền thành công', 'user' => $user]);
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+        $request->validate(['status' => 'required|string|in:active,banned']);
+        $user = User::findOrFail($id);
+        $user->status = $request->status;
+        // Xóa token nếu bị khóa
+        if ($request->status === 'banned') {
+            $user->tokens()->delete();
+        }
+        $user->save();
+        return response()->json(['message' => 'Cập nhật trạng thái thành công', 'user' => $user]);
     }
 }

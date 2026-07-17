@@ -105,4 +105,32 @@ class CouponController extends Controller
 
         return response()->json(['valid' => true, 'coupon' => $coupon]);
     }
+
+    public function update(Request $request, $id)
+    {
+        $coupon = Coupon::findOrFail($id);
+        
+        $validated = $request->validate([
+            'code' => 'string|unique:coupons,code,'.$id,
+            'type' => 'in:percent,fixed',
+            'value' => 'numeric|min:0',
+            'min_order_value' => 'numeric|min:0',
+            'max_discount_amount' => 'nullable|numeric|min:0',
+            'usage_limit' => 'nullable|integer|min:1',
+            'coupon_category' => 'in:product,shipping',
+            'exclude_sale_items' => 'boolean',
+            'is_active' => 'boolean',
+            'starts_at' => 'nullable|date',
+            'expires_at' => 'nullable|date|after_or_equal:starts_at'
+        ]);
+
+        $coupon->update($validated);
+        return response()->json($coupon);
+    }
+
+    public function destroy($id)
+    {
+        Coupon::findOrFail($id)->delete();
+        return response()->json(['message' => 'Coupon deleted']);
+    }
 }
